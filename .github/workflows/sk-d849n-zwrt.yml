@@ -63,6 +63,9 @@ jobs:
 
       - name: 2. 检出源码
         uses: actions/checkout@v4
+        with:
+          repository: fxfall/ZWRT
+          ref: master
 
       - name: 3. 安装编译依赖 (Debian / Ubuntu)
         run: |
