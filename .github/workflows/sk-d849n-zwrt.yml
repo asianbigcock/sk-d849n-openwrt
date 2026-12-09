@@ -81,7 +81,7 @@ jobs:
 
       - name: 4. 更新并安装 Feeds
         run: |
-          grep -rIlZ --exclude-dir=.git 'luci-theme-design' . \ | xargs -0 -r sed -i 's/luci-theme-design//g'
+          grep -rIlZ --exclude-dir=.git 'luci-theme-design' . | xargs -0 -r sed -i 's/luci-theme-design//g' || true
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
