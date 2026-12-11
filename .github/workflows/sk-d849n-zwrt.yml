@@ -65,7 +65,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: fxfall/ZWRT
-          ref: next
+          ref: master
 
       - name: 3. 安装编译依赖 (Debian / Ubuntu)
         run: |
@@ -109,14 +109,14 @@ jobs:
           CONFIG_PACKAGE_kmod-mt7915e=y
           CONFIG_PACKAGE_kmod-mt7916-firmware=y
           CONFIG_PACKAGE_wpad-openssl=y
-          CONFIG_PACKAGE_zte-mtwifi-support=y
+          CONFIG_PACKAGE_zte-wlan-caldata=y
           EOF
           elif [ "$DRIVER" = "mtwifi" ]; then
             cat >> .config <<'EOF'
           # CONFIG_PACKAGE_kmod-mt7915e is not set
           # CONFIG_PACKAGE_kmod-mt7916-firmware is not set
           CONFIG_PACKAGE_kmod-zte-mt7916-mtwifi=y
-          CONFIG_PACKAGE_zte-mtwifi-support=y
+          CONFIG_PACKAGE_zte-wlan-caldata=y
           EOF
           fi
 
@@ -146,8 +146,8 @@ jobs:
           echo "artifact_name=${ARTIFACT_NAME}" >> $GITHUB_OUTPUT
 
           mkdir -p upload
-          cp -r bin/targets/zte/zx279133/im* upload/
-          rm -rf upload/packages
+          cp -r bin/targets/zte/zx279133/*.bin upload/
+          cp -r bin/targets/zte/zx279133/*.itb upload/
           ls -lh upload/
 
       - name: 9. 上传固件到 GitHub Artifacts
