@@ -22,15 +22,6 @@ on:
           - zte_g7615v2
           - zte_f7015uv3b
           - zte_g7715v5
-      mt7916_driver:
-        description: 'MT7916 Wi-Fi 6 驱动选择 (仅对 MT7916 机型生效)'
-        required: true
-        default: 'default'
-        type: choice
-        options:
-          - default
-          - mt76
-          - mtwifi
       extra_packages:
         description: '额外可选插件 (空格分隔，如: luci-app-zte-iptv luci-app-prism dae mcfast luci-app-fwupdate)'
         required: false
@@ -88,7 +79,6 @@ jobs:
       - name: 5. 生成 .config 配置文件
         run: |
           PROFILE="${{ github.event.inputs.target_profile || 'zte_zxslc-sr1010' }}"
-          DRIVER="${{ github.event.inputs.mt7916_driver || 'default' }}"
           EXTRA_PKGS="${{ github.event.inputs.extra_packages }}"
           BUILD_RAMDISK="${{ github.event.inputs.build_initramfs }}"
 
@@ -101,21 +91,11 @@ jobs:
           if [ "$BUILD_RAMDISK" = "true" ]; then
             echo "CONFIG_TARGET_ROOTFS_INITRAMFS=y" >> .config
           fi
-
-          # MT7916 Wi-Fi 6 驱动二选一配置 (依据 README 互斥规则)
-          if [ "$DRIVER" = "mt76" ]; then
+          if [ "$PROFILE" = "skyworth_sk-d849n-cu" ]; then
             cat >> .config <<'EOF'
-          # CONFIG_PACKAGE_kmod-zte-mt7916-mtwifi is not set
           CONFIG_PACKAGE_kmod-mt7915e=y
           CONFIG_PACKAGE_kmod-mt7916-firmware=y
           CONFIG_PACKAGE_wpad-openssl=y
-          CONFIG_PACKAGE_zte-wlan-caldata=y
-          EOF
-          elif [ "$DRIVER" = "mtwifi" ]; then
-            cat >> .config <<'EOF'
-          # CONFIG_PACKAGE_kmod-mt7915e is not set
-          # CONFIG_PACKAGE_kmod-mt7916-firmware is not set
-          CONFIG_PACKAGE_kmod-zte-mt7916-mtwifi=y
           CONFIG_PACKAGE_zte-wlan-caldata=y
           EOF
           fi
